@@ -1,0 +1,2 @@
+[console_scripts]
+crisis-risk = crisis_risk.pipeline:main

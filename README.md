@@ -1,13 +1,87 @@
-# Crisis-Risk-Model
-Predictive modelling project focused on identifying community mental health patients at higher risk of crisis referral. Built a full pipeline covering data quality, feature engineering and model development, with outputs designed to support proactive caseload management.
+# Crisis Risk Model
 
-## What this project does
+Predicts which community mental health patients are at higher risk of a crisis referral within 90 days, so that care teams can prioritise who to review first.
 
-1. **Audits data quality** — identifies missingness, duplicates, outliers, inconsistent coding, and a deliberate target leakage variable
-2. **Engineers features** — derives clinically meaningful predictors (DNA rate, severity bands, engagement flags) from raw fields
-3. **Selects features** — runs a multi-stage consensus pipeline (missingness filter → univariate tests → Random Forest importance)
-4. **Trains and compares models** — Logistic Regression, Random Forest; evaluated via 5-fold stratified cross-validation
-5. **Stratifies risk** — assigns patients to Low / Moderate / High / Very High risk tiers with observed crisis rates per tier
-6. **Produces outputs** — confusion matrices, feature importance charts, risk tier summaries
+The project began as a notebook and is now an installable Python package with tests and a single command that runs everything from raw data to saved model.
 
----
+## Results
+
+About 25% of patients had a crisis referral, so accuracy alone is misleading. The models are compared on average precision (PR-AUC), where random guessing would score about 0.26. Scores are from a held-out test set of 400 patients.
+
+| Model                   | Average precision | ROC-AUC   | Recall at 0.50 | Precision at 0.50 |
+| ----------------------- | ----------------- | --------- | -------------- | ----------------- |
+| **Logistic Regression** | **0.441**         | **0.694** | **0.612**      | **0.399**         |
+| Random Forest           | 0.379             | 0.665     | 0.388          | 0.430             |
+
+Logistic Regression was chosen. Random Forest overfitted the training data and missed almost every crisis case.
+
+**Choosing a threshold:** lowering the cut-off from 0.50 to 0.35 raises recall from 61% to 95%, but it flags about 83% of patients. The right balance depends on how many patients a team can review, so it should be set with clinicians.
+
+## How it works
+
+1. **Clean:** removes 40 duplicate patients (2,040 rows down to 2,000), standardises categories, and handles missing values and outliers.
+2. **Build features:** creates GAD-7 and PHQ-9 severity bands, age and deprivation groups, and flags for crisis contact, missed appointments and open cases.
+3. **Prevent leakage:** drops `Post_Index_Crisis_Flag`, which records information from after the prediction point.
+4. **Train:** tunes both models with 5-fold stratified cross-validation.
+5. **Evaluate and save:** scores the models on the test set and saves the trained model.
+
+## Project structure
+
+```text
+Crisis-Risk-Model/
+├── notebooks/            Exploration, charts and threshold analysis
+├── src/crisis_risk/
+│   ├── data.py           Load and clean the data
+│   ├── features.py       Build the features
+│   ├── train.py          Train and score the models
+│   └── pipeline.py       Run every step in order
+├── tests/                Tests on small made-up data
+├── pyproject.toml        Package details and dependencies
+└── README.md
+```
+
+## Getting started
+
+These commands are for Windows PowerShell.
+
+```powershell
+git clone https://github.com/solaokeleji/Crisis-Risk-Model.git
+cd Crisis-Risk-Model
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+Run the tests, which don't need the dataset:
+
+```powershell
+pytest
+```
+
+Run the full pipeline, which needs the dataset in `data/raw/`:
+
+```powershell
+crisis-risk
+```
+
+The trained model is saved in `models/`.
+
+## Data
+
+The dataset is not included in this repository. It has one row per patient, covering demographics, clinical scores, service use and the 90-day outcome.
+
+## Limitations
+
+- **Modest performance.** The model ranks patients better than chance, but it is not accurate enough to make decisions by itself.
+- **Scores are not true probabilities.** Class weighting pushes them upwards, so they should be used to rank patients until they are calibrated.
+- **Not clinically validated.** This is a portfolio project, not a tool for real patient care.
+
+## Next steps
+
+- Calibrate the predicted probabilities
+- Choose the threshold on validation data instead of the test set
+- Serve the model through an API
+
+## Built with
+
+Python, pandas, scikit-learn, pytest

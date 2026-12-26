@@ -1,0 +1,25 @@
+Metadata-Version: 2.4
+Name: crisis-risk
+Version: 0.1.0
+Summary: A machine learning model to predict which community mental health patients are at higher risk of a crisis referral.
+Requires-Python: >=3.10
+Requires-Dist: pandas>=2.0.0
+Requires-Dist: numpy>=1.25.0
+Requires-Dist: scikit-learn>=1.3.0
+Requires-Dist: joblib>=1.3.0
+Requires-Dist: pytest>=7.4.0
+Requires-Dist: pytest-cov>=4.1.0
+Requires-Dist: black>=24.9.0
+Requires-Dist: mypy>=1.5.1
+Requires-Dist: isort>=6.12.0
+Requires-Dist: pre-commit>=3.4.0
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: pytest-cov; extra == "dev"
+Requires-Dist: black; extra == "dev"
+Requires-Dist: mypy; extra == "dev"
+Requires-Dist: isort; extra == "dev"
+Requires-Dist: pre-commit; extra == "dev"
+Requires-Dist: matplotlib; extra == "dev"
+Requires-Dist: seaborn; extra == "dev"
+Requires-Dist: ipykernel; extra == "dev"
