@@ -13,7 +13,7 @@ About 25% of patients had a crisis referral, so accuracy alone is misleading. Th
 | **Logistic Regression** | **0.441**         | **0.694** | **0.612**      | **0.399**         |
 | Random Forest           | 0.379             | 0.665     | 0.388          | 0.430             |
 
-Logistic Regression was chosen. Random Forest overfitted the training data and missed almost every crisis case.
+- **Logistic Regression outperformed Random Forest** on the metrics that matter most for this imbalanced problem: PR-AUC (0.441 vs 0.379) and ROC-AUC (0.694 vs 0.665). Random Forest overfitted the training data (training accuracy 0.99, test accuracy 0.71) and had a lower test recall (0.388 vs 0.612), so it missed more true crisis cases despite its higher raw accuracy.
 
 **Choosing a threshold:** lowering the cut-off from 0.50 to 0.35 raises recall from 61% to 95%, but it flags about 83% of patients. The right balance depends on how many patients a team can review, so it should be set with clinicians.
 
