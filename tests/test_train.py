@@ -53,20 +53,21 @@ def test_run_model(sample_data):
     assert hasattr(best_model.named_steps['classifier'], 'predict')
     assert isinstance(best_model.named_steps['classifier'], RandomForestClassifier)
 
-    def test_save_model(sample_data, tmp_path):
-        X, y = sample_data
-        from sklearn.ensemble import RandomForestClassifier
-        param_grid = {'classifier__n_estimators': [10], 'classifier__max_depth': [None]}
-        results, best_model = run_model(
-            model_name='RandomForest',
-            classifier=RandomForestClassifier(random_state=42),
-            param_grid=param_grid,
-            X_train=X,
-            X_test=X,
-            y_train=y,
-            y_test=y,
-            scoring='average_precision'
-        )
-        model_path = save_model(best_model, "Random Forest", output_dir=tmp_path)
-        assert model_path.exists()
-        assert model_path.name == 'Random Forest.joblib'
+def test_save_model(sample_data, tmp_path):
+    X, y = sample_data
+    from sklearn.ensemble import RandomForestClassifier
+
+    param_grid = {'classifier__n_estimators': [10], 'classifier__max_depth': [None]}
+    results, best_model = run_model(
+        model_name='RandomForest',
+        classifier=RandomForestClassifier(random_state=42),
+        param_grid=param_grid,
+        X_train=X,
+        X_test=X,
+        y_train=y,
+        y_test=y,
+        scoring='average_precision'
+    )
+    model_path = save_model(best_model, "Random Forest", output_dir=tmp_path)
+    assert model_path.exists()
+    assert model_path.name == 'Random Forest.joblib'
